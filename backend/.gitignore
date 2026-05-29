@@ -1,0 +1,18 @@
+# Secrets — never commit
+.env
+*.env
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Service-account / credential files
+*.json.key
+credentials*.json
+
+# OS / editor
+.DS_Store

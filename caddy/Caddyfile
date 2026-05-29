@@ -1,0 +1,42 @@
+# =============================================================================
+#  Caddy reverse proxy. Caddy gets free auto-HTTPS for real domains.
+#
+#  Replace the two domains below with yours. The frontend is served at the apex
+#  domain; the API at an `api.` subdomain. SSE streaming endpoints get no-buffer
+#  headers + immediate flushing so progress events arrive in real time.
+#
+#  Local testing without domains? Replace the domain blocks with:
+#      :80 { reverse_proxy frontend:80 }
+#  and call the API directly on its published port instead.
+# =============================================================================
+
+# ---- Frontend (SPA) ----
+yourdomain.com {
+  encode zstd gzip
+  reverse_proxy frontend:80
+}
+
+# ---- Backend API ----
+api.yourdomain.com {
+  # SSE streams: disable buffering and flush immediately.
+  @sse path /generate/stream /*/stream
+  handle @sse {
+    header {
+      Cache-Control "no-cache, no-transform"
+      X-Accel-Buffering "no"
+      Content-Type "text/event-stream; charset=utf-8"
+    }
+    reverse_proxy backend:8000 {
+      flush_interval 1ms
+      transport http {
+        versions 1.1
+        keepalive 30s
+      }
+    }
+  }
+
+  handle {
+    encode zstd gzip
+    reverse_proxy backend:8000
+  }
+}

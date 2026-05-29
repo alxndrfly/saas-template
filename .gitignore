@@ -1,0 +1,28 @@
+# Secrets — never commit real env files
+**/.env
+*.env
+!**/.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node / build
+node_modules/
+dist/
+
+# Caddy runtime state
+caddy/data/
+caddy/config/
+
+# Credential/key files
+*.key
+credentials*.json
+service-account*.json
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
